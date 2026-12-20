@@ -23,12 +23,12 @@ export default function Navbar() {
           onClick={closeMobileMenu}
           className="flex shrink-0 items-center gap-2"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-pink-600 text-white">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2563EB] text-white">
             <ShoppingBag size={23} />
           </span>
 
-          <span className="text-2xl font-extrabold tracking-tight text-gray-900">
-            Beche<span className="text-pink-600">daw</span>
+          <span className="text-2xl font-extrabold tracking-tight text-[#102A56]">
+            Beche<span className="text-[#2563EB]">daw</span>
           </span>
         </Link>
 
@@ -42,8 +42,8 @@ export default function Navbar() {
                 href={item.href}
                 className={`text-sm font-semibold transition ${
                   isActive
-                    ? "text-pink-600"
-                    : "text-gray-600 hover:text-pink-600"
+                    ? "text-blue-600"
+                    : "text-gray-600 hover:text-blue-600"
                 }`}
               >
                 {item.label}
@@ -62,14 +62,14 @@ export default function Navbar() {
 
           <Link
             href="/register"
-            className="rounded-lg border border-pink-600 px-4 py-2.5 text-sm font-semibold text-pink-600 transition hover:bg-pink-50"
+            className="rounded-lg border border-blue-600 px-4 py-2.5 text-sm font-semibold text-blue-600 transition hover:bg-blue-50"
           >
             Register
           </Link>
 
           <Link
             href="/login"
-            className="flex items-center gap-2 rounded-lg bg-pink-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-pink-700"
+            className="flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
           >
             <Store size={17} />
             Sell product
@@ -82,7 +82,7 @@ export default function Navbar() {
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation"
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-gray-700 transition hover:bg-gray-50 sm:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-gray-700 transition hover:bg-gray-50 lg:hidden"
         >
           {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
@@ -104,7 +104,7 @@ export default function Navbar() {
                   onClick={closeMobileMenu}
                   className={`rounded-lg px-4 py-3 text-sm font-semibold transition ${
                     isActive
-                      ? "bg-pink-50 text-pink-600"
+                      ? "bg-blue-50 text-blue-600"
                       : "text-gray-700 hover:bg-gray-50"
                   }`}
                 >
@@ -126,7 +126,7 @@ export default function Navbar() {
             <Link
               href="/register"
               onClick={closeMobileMenu}
-              className="rounded-lg border border-pink-600 px-4 py-3 text-center text-sm font-semibold text-pink-600 hover:bg-pink-50"
+              className="rounded-lg border border-blue-600 px-4 py-3 text-center text-sm font-semibold text-blue-600 hover:bg-blue-50"
             >
               Register
             </Link>
@@ -134,7 +134,7 @@ export default function Navbar() {
             <Link
               href="/login"
               onClick={closeMobileMenu}
-              className="mt-1 flex items-center justify-center gap-2 rounded-lg bg-pink-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-pink-700"
+              className="mt-1 flex items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
             >
               <Store size={17} />
               Sell product
