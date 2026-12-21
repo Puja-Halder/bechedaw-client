@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
-  Heart,
   MapPin,
   Search,
   SlidersHorizontal,
@@ -79,6 +78,7 @@ async function ProductsContent({
           >
             <div className="flex items-center gap-3 px-3">
               <Search size={20} className="shrink-0 text-blue-600" />
+
               <input
                 type="search"
                 name="search"
@@ -118,8 +118,10 @@ async function ProductsContent({
             <h2 className="text-2xl font-extrabold text-[#102A56]">
               All products
             </h2>
+
             <p className="mt-1 text-sm text-gray-500">
-              {products.length} sample {products.length === 1 ? "product" : "products"} found
+              {products.length} sample{" "}
+              {products.length === 1 ? "product" : "products"} found
             </p>
           </div>
 
@@ -161,25 +163,20 @@ async function ProductsContent({
         {products.length > 0 ? (
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {products.map((product) => (
-              <article
+              <Link
                 key={product.id}
-                className="group overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/5"
+                href={`/products/${product.id}`}
+                className="group block overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/5"
               >
                 <div
                   className="relative h-52 bg-gray-100 bg-cover bg-center"
-                  style={{ backgroundImage: `url('${product.image}')` }}
+                  style={{
+                    backgroundImage: `url('${product.image}')`,
+                  }}
                 >
                   <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-blue-600 shadow-sm">
                     {product.tag}
                   </span>
-
-                  <button
-                    type="button"
-                    aria-label={`Save ${product.name}`}
-                    className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-gray-500 shadow-sm transition hover:text-blue-600"
-                  >
-                    <Heart size={18} />
-                  </button>
                 </div>
 
                 <div className="p-4">
@@ -187,7 +184,7 @@ async function ProductsContent({
                     {product.category}
                   </p>
 
-                  <h3 className="mt-1 truncate font-bold text-[#102A56]">
+                  <h3 className="mt-1 truncate font-bold text-[#102A56] transition group-hover:text-blue-600">
                     {product.name}
                   </h3>
 
@@ -204,7 +201,7 @@ async function ProductsContent({
                     <span>{product.condition}</span>
                   </div>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
         ) : (
@@ -245,9 +242,13 @@ function ProductsLoading() {
         <div className="h-8 w-64 rounded-lg bg-gray-200" />
         <div className="mt-4 h-4 w-96 max-w-full rounded bg-gray-100" />
         <div className="mt-8 h-14 rounded-xl bg-gray-100" />
+
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4].map((item) => (
-            <div key={item} className="h-64 rounded-2xl bg-gray-100" />
+            <div
+              key={item}
+              className="h-64 rounded-2xl bg-gray-100"
+            />
           ))}
         </div>
       </div>

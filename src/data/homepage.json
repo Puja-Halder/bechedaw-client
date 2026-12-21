@@ -3,8 +3,8 @@
   "navigation": [
     { "label": "Home", "href": "/" },
     { "label": "Explore", "href": "/products" },
-    { "label": "Categories", "href": "#categories" },
-    { "label": "About", "href": "#about" }
+    { "label": "Categories", "href": "/#categories" },
+    { "label": "About", "href": "/#about" }
   ],
   "categories": [
     { "name": "Electronics", "icon": "smartphone", "color": "bg-blue-50", "iconColor": "text-blue-600" },
@@ -24,6 +24,7 @@
       "price": "৳ 52,000",
       "location": "Khulna",
       "condition": "Used",
+      "description": "Apple iPhone 13 Pro with a premium design, powerful A15 Bionic chip, and advanced triple-camera system. A great choice for photography, gaming, and everyday use. Contact the seller for more information about battery health and accessories.",
       "image": "https://images.unsplash.com/photo-1632633173522-2a9b6b9a6a1a?auto=format&fit=crop&w=700&q=80",
       "tag": "Popular"
     },
@@ -34,6 +35,7 @@
       "price": "৳ 18,500",
       "location": "Dhaka",
       "condition": "Like new",
+      "description": "A stylish and comfortable modern sofa suitable for living rooms and apartments. Its elegant design fits well with contemporary home interiors. Contact the seller to learn more about its dimensions, material, and delivery options.",
       "image": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&q=80",
       "tag": "Great deal"
     },
@@ -44,6 +46,7 @@
       "price": "৳ 8,000",
       "location": "Chattogram",
       "condition": "Good",
+      "description": "A classic mountain bicycle suitable for daily commuting, outdoor activities, and recreational cycling. It is listed in good condition. Contact the seller for details about its frame size, gears, brakes, and current mechanical condition.",
       "image": "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=700&q=80",
       "tag": "Good condition"
     },
@@ -54,6 +57,7 @@
       "price": "৳ 35,000",
       "location": "Khulna",
       "condition": "Used",
+      "description": "Canon DSLR camera for photography enthusiasts and content creators. Suitable for portraits, landscapes, and everyday photography. Contact the seller to confirm the exact model, shutter count, included lens, and available accessories.",
       "image": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=700&q=80",
       "tag": "Popular"
     }
