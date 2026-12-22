@@ -57,13 +57,25 @@ export default function RegisterPage() {
         return;
       }
 
-      toast.success(
-        accountType === "seller"
-          ? "Account created! Your seller account is pending approval."
-          : "Account created successfully!"
-      );
+      const sessionResult = await authClient.getSession();
 
-      router.push("/login");
+      if (!sessionResult.data?.user) {
+        toast.error(
+          "Account created, but automatic sign-in failed. Please sign in."
+        );
+        router.replace("/login");
+        return;
+      }
+
+      if (accountType === "seller") {
+        toast.success("Account created! Complete your seller application.");
+        router.replace("/seller/apply");
+      } else {
+        toast.success("Account created successfully!");
+        router.replace("/");
+      }
+
+      router.refresh();
     } catch {
       toast.error("Unable to register. Please try again.");
     } finally {
@@ -122,7 +134,10 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="name" className="mb-2 block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="name"
+              className="mb-2 block text-sm font-medium text-gray-700"
+            >
               Full name
             </label>
 
@@ -141,7 +156,10 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="email" className="mb-2 block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="email"
+              className="mb-2 block text-sm font-medium text-gray-700"
+            >
               Email address
             </label>
 
@@ -158,7 +176,10 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="password"
+              className="mb-2 block text-sm font-medium text-gray-700"
+            >
               Password
             </label>
 
@@ -187,7 +208,10 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="confirmPassword" className="mb-2 block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="confirmPassword"
+              className="mb-2 block text-sm font-medium text-gray-700"
+            >
               Confirm password
             </label>
 
@@ -205,7 +229,9 @@ export default function RegisterPage() {
 
           {accountType === "seller" && (
             <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-              Seller accounts require administrator approval before you can publish listings.
+              After creating your account, you must complete a seller
+              application. An administrator must approve it before you
+              can publish listings.
             </p>
           )}
 
@@ -221,7 +247,10 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-gray-600">
           Already have an account?{" "}
-          <Link href="/login" className="font-semibold text-pink-600 hover:underline">
+          <Link
+            href="/login"
+            className="font-semibold text-pink-600 hover:underline"
+          >
             Sign in
           </Link>
         </p>

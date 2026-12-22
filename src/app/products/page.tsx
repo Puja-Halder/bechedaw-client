@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import Link from "next/link";
 import {
@@ -10,7 +9,9 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import homepageData from "@/data/homepage.json";
+import WishlistButton from "@/components/products/WishlistButton";
+import { getListings } from "@/services/listing.service";
+import type { Listing } from "@/types/listing";
 
 type ProductsPageProps = {
   searchParams: Promise<{
@@ -29,23 +30,58 @@ async function ProductsContent({
   const location = params.location || "";
   const category = params.category || "";
 
-  const products = homepageData.products.filter((product) => {
+  let products: Listing[] = [];
+  let hasError = false;
+
+  try {
+    products = await getListings();
+  } catch {
+    hasError = true;
+  }
+
+  const filteredProducts = products.filter((product) => {
     const matchesSearch =
       !search ||
-      product.name.toLowerCase().includes(search) ||
-      product.category.toLowerCase().includes(search);
+      product.title.toLowerCase().includes(search) ||
+      product.description.toLowerCase().includes(search) ||
+      product.category.name.toLowerCase().includes(search);
 
     const matchesLocation =
-      !location || product.location === location;
+      !location || product.location.district === location;
 
     const matchesCategory =
       !category ||
-      product.category.toLowerCase() === category.toLowerCase() ||
-      (category === "Electronics" && product.category === "Mobile Phones") ||
-      (category === "Sports" && product.category === "Bicycles");
+      product.category.name.toLowerCase() === category.toLowerCase();
 
     return matchesSearch && matchesLocation && matchesCategory;
   });
+
+  const categories = Array.from(
+    new Map(
+      products.map((product) => [
+        product.category._id,
+        product.category,
+      ])
+    ).values()
+  );
+
+  const locations = Array.from(
+    new Set(products.map((product) => product.location.district))
+  ).sort();
+
+  const formatCondition = (condition: Listing["condition"]) => {
+    const conditions: Record<Listing["condition"], string> = {
+      new: "New",
+      "like-new": "Like new",
+      good: "Good",
+      fair: "Fair",
+    };
+
+    return conditions[condition];
+  };
+
+  const formatPrice = (price: number) =>
+    `৳ ${price.toLocaleString("en-BD")}`;
 
   return (
     <>
@@ -95,11 +131,19 @@ async function ProductsContent({
               className="h-12 rounded-xl border border-gray-100 px-3 text-sm text-gray-600 outline-none focus:border-blue-400"
             >
               <option value="">All locations</option>
-              <option value="Dhaka">Dhaka</option>
-              <option value="Khulna">Khulna</option>
-              <option value="Chattogram">Chattogram</option>
-              <option value="Rajshahi">Rajshahi</option>
+
+              {locations.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
             </select>
+
+            <input
+              type="hidden"
+              name="category"
+              value={category}
+            />
 
             <button
               type="submit"
@@ -120,8 +164,8 @@ async function ProductsContent({
             </h2>
 
             <p className="mt-1 text-sm text-gray-500">
-              {products.length} sample{" "}
-              {products.length === 1 ? "product" : "products"} found
+              {filteredProducts.length}{" "}
+              {filteredProducts.length === 1 ? "product" : "products"} found
             </p>
           </div>
 
@@ -145,9 +189,9 @@ async function ProductsContent({
             All
           </Link>
 
-          {homepageData.categories.map((item) => (
+          {categories.map((item) => (
             <Link
-              key={item.name}
+              key={item._id}
               href={`/products?category=${encodeURIComponent(item.name)}`}
               className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                 category === item.name
@@ -160,48 +204,81 @@ async function ProductsContent({
           ))}
         </div>
 
-        {products.length > 0 ? (
+        {hasError ? (
+          <div className="mt-10 rounded-2xl border border-red-100 bg-white px-5 py-16 text-center">
+            <h3 className="text-xl font-bold text-[#102A56]">
+              Unable to load products
+            </h3>
+
+            <p className="mt-2 text-sm text-gray-500">
+              We couldn't connect to the marketplace. Please try again.
+            </p>
+
+            <Link
+              href="/products"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700"
+            >
+              Try again
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+        ) : filteredProducts.length > 0 ? (
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {products.map((product) => (
-              <Link
-                key={product.id}
-                href={`/products/${product.id}`}
-                className="group block overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/5"
+            {filteredProducts.map((product) => (
+              <div
+                key={product._id}
+                className="overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/5"
               >
-                <div
-                  className="relative h-52 bg-gray-100 bg-cover bg-center"
-                  style={{
-                    backgroundImage: `url('${product.image}')`,
-                  }}
+                <Link
+                  href={`/products/${product._id}`}
+                  className="group block"
                 >
-                  <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-blue-600 shadow-sm">
-                    {product.tag}
-                  </span>
-                </div>
+                  <div className="relative h-52 bg-gray-100">
+                    {product.images[0] && (
+                      <img
+                        src={product.images[0]}
+                        alt={product.title}
+                        className="h-full w-full object-cover"
+                      />
+                    )}
 
-                <div className="p-4">
-                  <p className="text-xs font-medium text-gray-400">
-                    {product.category}
-                  </p>
-
-                  <h3 className="mt-1 truncate font-bold text-[#102A56] transition group-hover:text-blue-600">
-                    {product.name}
-                  </h3>
-
-                  <p className="mt-2 text-xl font-extrabold text-blue-600">
-                    {product.price}
-                  </p>
-
-                  <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-500">
-                    <span className="flex items-center gap-1">
-                      <MapPin size={14} />
-                      {product.location}
+                    <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-blue-600 shadow-sm">
+                      {product.isFeatured
+                        ? "Featured"
+                        : formatCondition(product.condition)}
                     </span>
-
-                    <span>{product.condition}</span>
                   </div>
+
+                  <div className="p-4">
+                    <p className="text-xs font-medium text-gray-400">
+                      {product.category.name}
+                    </p>
+
+                    <h3 className="mt-1 truncate font-bold text-[#102A56] transition group-hover:text-blue-600">
+                      {product.title}
+                    </h3>
+
+                    <p className="mt-2 text-xl font-extrabold text-blue-600">
+                      {formatPrice(product.price)}
+                    </p>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-500">
+                      <span className="flex items-center gap-1">
+                        <MapPin size={14} />
+                        {product.location.district}
+                      </span>
+
+                      <span>
+                        {formatCondition(product.condition)}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+
+                <div className="px-4 pb-4">
+                  <WishlistButton productId={product._id} />
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         ) : (
@@ -225,11 +302,6 @@ async function ProductsContent({
             </Link>
           </div>
         )}
-
-        <p className="mt-8 text-center text-xs text-gray-400">
-          These are sample listings for now. Real approved marketplace
-          listings will be loaded from the Bechedaw API.
-        </p>
       </section>
     </>
   );

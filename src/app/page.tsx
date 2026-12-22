@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import Footer from "@/components/layout/Footer";
 import {
@@ -251,50 +250,60 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="mt-9 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {homepageData.products.map((product) => (
               <article
                 key={product.id}
                 className="group overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/5"
               >
-                <div
-                  className="relative h-52 bg-gray-100 bg-cover bg-center"
-                  style={{ backgroundImage: `url('${product.image}')` }}
+                <Link
+                  href={`/products/${product.id}`}
+                  className="block"
+                  aria-label={`View ${product.name}`}
                 >
-                  <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-blue-600 shadow-sm">
-                    {product.tag}
-                  </span>
-
-                  <button
-                    type="button"
-                    aria-label={`Save ${product.name}`}
-                    className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-gray-500 shadow-sm transition hover:text-blue-600"
+                  <div
+                    className="relative h-52 bg-gray-100 bg-cover bg-center"
+                    style={{
+                      backgroundImage: `url('${product.image}')`,
+                    }}
                   >
-                    <Heart size={18} />
-                  </button>
-                </div>
-
-                <div className="p-4">
-                  <p className="text-xs font-medium text-gray-400">
-                    {product.category}
-                  </p>
-
-                  <h3 className="mt-1 truncate font-bold text-[#102A56]">
-                    {product.name}
-                  </h3>
-
-                  <p className="mt-2 text-xl font-extrabold text-blue-600">
-                    {product.price}
-                  </p>
-
-                  <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-500">
-                    <span className="flex items-center gap-1">
-                      <MapPin size={14} />
-                      {product.location}
+                    <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-blue-600 shadow-sm">
+                      {product.tag}
                     </span>
-
-                    <span>{product.condition}</span>
                   </div>
+
+                  <div className="p-4">
+                    <p className="text-xs font-medium text-gray-400">
+                      {product.category}
+                    </p>
+
+                    <h3 className="mt-1 truncate font-bold text-[#102A56] transition group-hover:text-blue-600">
+                      {product.name}
+                    </h3>
+
+                    <p className="mt-2 text-xl font-extrabold text-blue-600">
+                      {product.price}
+                    </p>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-500">
+                      <span className="flex items-center gap-1">
+                        <MapPin size={14} />
+                        {product.location}
+                      </span>
+
+                      <span>{product.condition}</span>
+                    </div>
+                  </div>
+                </Link>
+
+                <div className="px-4 pb-4">
+                  <Link
+                    href={`/products/${product.id}`}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-3 text-sm font-bold text-blue-600 transition hover:bg-blue-600 hover:text-white"
+                  >
+                    View Details
+                    <ArrowRight size={16} />
+                  </Link>
                 </div>
               </article>
             ))}
@@ -354,6 +363,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+
       <Footer />
     </main>
   );

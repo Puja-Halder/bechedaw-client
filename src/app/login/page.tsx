@@ -32,18 +32,18 @@ export default function LoginPage() {
         return;
       }
 
+      const role = result.data?.user?.role;
+
       toast.success("Login successful!");
 
-      const session = await authClient.getSession();
-      const role = session.data?.user?.role;
+      const destination =
+        role === "admin"
+          ? "/admin"
+          : role === "seller"
+            ? "/seller"
+            : "/";
 
-      if (role === "admin") {
-        router.push("/admin");
-      } else if (role === "seller") {
-        router.push("/seller");
-      } else {
-        router.push("/");
-      }
+      window.location.replace(destination);
     } catch {
       toast.error("Unable to log in. Please try again.");
     } finally {
