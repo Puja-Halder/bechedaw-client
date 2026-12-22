@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect } from "react";
@@ -9,6 +8,7 @@ import {
   ClipboardList,
   ShieldCheck,
   Users,
+  Package,
 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
@@ -63,6 +63,12 @@ export default function AdminDashboardPage() {
       description: "Review applications and approve or reject sellers.",
       href: "/admin/seller-applications",
       icon: ClipboardList,
+    },
+    {
+      title: "Listing Management",
+      description: "Review submitted products and approve or reject listings.",
+      href: "/admin/listings",
+      icon: Package,
     },
     {
       title: "User Management",
