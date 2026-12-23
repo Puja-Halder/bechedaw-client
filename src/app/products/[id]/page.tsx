@@ -8,9 +8,12 @@ import {
   Tag,
   UserRound,
 } from "lucide-react";
+
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import WishlistButton from "@/components/products/WishlistButton";
+import AddToCartButton from "@/components/products/AddToCartButton";
+
 import { getListingById, getListings } from "@/services/listing.service";
 import type { Listing } from "@/types/listing";
 
@@ -232,19 +235,32 @@ export default async function ProductDetailsPage({
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-gray-500">
-                Sign in to your Bechedaw account to explore buying
-                options.
+                Add this product to your cart and continue to checkout
+                when you are ready.
               </p>
 
+              <div className="mt-5">
+                <AddToCartButton
+                  product={{
+                    id: product._id,
+                    title: product.title,
+                    price: product.price,
+                    image: product.images[0] || "",
+                    sellerId: product.seller?._id || "",
+                  }}
+                />
+              </div>
+
               <Link
-                href="/login"
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-blue-700"
+                href="/cart"
+                className="mt-3 flex w-full items-center justify-center rounded-xl border border-blue-200 px-6 py-3.5 text-sm font-bold text-blue-700 transition hover:bg-blue-50"
               >
-                <ShoppingBag size={18} />
-                Log in to continue
+                View Shopping Cart
               </Link>
 
-              <WishlistButton productId={product._id} />
+              <div className="mt-4">
+                <WishlistButton productId={product._id} />
+              </div>
             </div>
           </div>
         </div>
