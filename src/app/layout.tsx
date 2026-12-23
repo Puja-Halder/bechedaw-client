@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import WishlistProviderWrapper from "@/components/providers/WishlistProviderWrapper";
+import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -35,7 +36,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col">
         <WishlistProviderWrapper>
-          {children}
+          <CartProvider>{children}</CartProvider>
         </WishlistProviderWrapper>
 
         <Toaster position="top-right" richColors closeButton />
