@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import Footer from "@/components/layout/Footer";
 import {
@@ -20,6 +21,8 @@ import {
 import type { LucideIcon } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import homepageData from "@/data/homepage.json";
+import { getFeaturedListings } from "@/services/listing.service";
+import type { Listing } from "@/types/listing";
 
 const categoryIcons: Record<string, LucideIcon> = {
   smartphone: Smartphone,
@@ -32,7 +35,18 @@ const categoryIcons: Record<string, LucideIcon> = {
   "grid-2x2": Grid2X2,
 };
 
-export default function Home() {
+async function getHomepageListings(): Promise<Listing[]> {
+  try {
+    return await getFeaturedListings();
+  } catch (error) {
+    console.error("Failed to load featured listings:", error);
+    return [];
+  }
+}
+
+export default async function Home() {
+  const featuredListings = await getHomepageListings();
+
   return (
     <main className="min-h-screen bg-white text-gray-900">
       <Navbar />
@@ -238,7 +252,7 @@ export default function Home() {
                 Featured finds
               </h2>
               <p className="mt-2 text-gray-500">
-                Explore some great finds from our marketplace.
+                Explore great finds from our approved marketplace listings.
               </p>
             </div>
 
@@ -250,69 +264,100 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {homepageData.products.map((product) => (
-              <article
-                key={product.id}
-                className="group overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/5"
-              >
-                <Link
-                  href={`/products/${product.id}`}
-                  className="block"
-                  aria-label={`View ${product.name}`}
+          {featuredListings.length > 0 ? (
+            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {featuredListings.map((listing) => (
+                <article
+                  key={listing._id}
+                  className="group overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/5"
                 >
-                  <div
-                    className="relative h-52 bg-gray-100 bg-cover bg-center"
-                    style={{
-                      backgroundImage: `url('${product.image}')`,
-                    }}
-                  >
-                    <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-blue-600 shadow-sm">
-                      {product.tag}
-                    </span>
-                  </div>
-
-                  <div className="p-4">
-                    <p className="text-xs font-medium text-gray-400">
-                      {product.category}
-                    </p>
-
-                    <h3 className="mt-1 truncate font-bold text-[#102A56] transition group-hover:text-blue-600">
-                      {product.name}
-                    </h3>
-
-                    <p className="mt-2 text-xl font-extrabold text-blue-600">
-                      {product.price}
-                    </p>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-500">
-                      <span className="flex items-center gap-1">
-                        <MapPin size={14} />
-                        {product.location}
-                      </span>
-
-                      <span>{product.condition}</span>
-                    </div>
-                  </div>
-                </Link>
-
-                <div className="px-4 pb-4">
                   <Link
-                    href={`/products/${product.id}`}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-3 text-sm font-bold text-blue-600 transition hover:bg-blue-600 hover:text-white"
+                    href={`/products/${listing._id}`}
+                    className="block"
+                    aria-label={`View ${listing.title}`}
                   >
-                    View Details
-                    <ArrowRight size={16} />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
+                    <div
+                      className="relative h-52 bg-gray-100 bg-cover bg-center"
+                      style={
+                        listing.images?.[0]
+                          ? {
+                              backgroundImage: `url("${listing.images[0]}")`,
+                            }
+                          : undefined
+                      }
+                    >
+                      {!listing.images?.[0] && (
+                        <div className="flex h-full items-center justify-center text-sm text-gray-400">
+                          No image available
+                        </div>
+                      )}
 
-          <p className="mt-5 text-center text-xs text-gray-400">
-            Sample listings shown for homepage design. Live marketplace
-            listings will be loaded from the Bechedaw API.
-          </p>
+                      <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-blue-600 shadow-sm">
+                        Featured
+                      </span>
+                    </div>
+
+                    <div className="p-4">
+                      <p className="text-xs font-medium text-gray-400">
+                        {listing.category?.name || "Uncategorized"}
+                      </p>
+
+                      <h3 className="mt-1 truncate font-bold text-[#102A56] transition group-hover:text-blue-600">
+                        {listing.title}
+                      </h3>
+
+                      <p className="mt-2 text-xl font-extrabold text-blue-600">
+                        ৳{listing.price.toLocaleString("en-BD")}
+                      </p>
+
+                      <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-500">
+                        <span className="flex items-center gap-1">
+                          <MapPin size={14} />
+                          {listing.location?.district || "Location unavailable"}
+                        </span>
+
+                        <span className="capitalize">
+                          {listing.condition.replace("-", " ")}
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+
+                  <div className="px-4 pb-4">
+                    <Link
+                      href={`/products/${listing._id}`}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-3 text-sm font-bold text-blue-600 transition hover:bg-blue-600 hover:text-white"
+                    >
+                      View Details
+                      <ArrowRight size={16} />
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-8 rounded-2xl border border-dashed border-gray-200 bg-white px-5 py-16 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                <Grid2X2 size={25} />
+              </div>
+
+              <h3 className="mt-4 text-lg font-bold text-[#102A56]">
+                No featured listings yet
+              </h3>
+
+              <p className="mt-2 text-sm text-gray-500">
+                Check out our marketplace to discover available products.
+              </p>
+
+              <Link
+                href="/products"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+              >
+                Browse marketplace
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
