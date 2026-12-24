@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import Footer from "@/components/layout/Footer";
 import {
@@ -21,7 +20,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import homepageData from "@/data/homepage.json";
-import { getFeaturedListings } from "@/services/listing.service";
+import { getListings } from "@/services/listing.service";
 import type { Listing } from "@/types/listing";
 
 const categoryIcons: Record<string, LucideIcon> = {
@@ -37,15 +36,24 @@ const categoryIcons: Record<string, LucideIcon> = {
 
 async function getHomepageListings(): Promise<Listing[]> {
   try {
-    return await getFeaturedListings();
+    const listings = await getListings();
+
+    return listings
+      .filter((listing) => listing.status === "approved")
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() -
+          new Date(a.createdAt).getTime()
+      )
+      .slice(0, 8);
   } catch (error) {
-    console.error("Failed to load featured listings:", error);
+    console.error("Failed to load homepage listings:", error);
     return [];
   }
 }
 
 export default async function Home() {
-  const featuredListings = await getHomepageListings();
+  const latestListings = await getHomepageListings();
 
   return (
     <main className="min-h-screen bg-white text-gray-900">
@@ -246,13 +254,13 @@ export default async function Home() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
-                Handpicked for you
+                Recently added
               </p>
               <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#102A56]">
-                Featured finds
+                Latest finds
               </h2>
               <p className="mt-2 text-gray-500">
-                Explore great finds from our approved marketplace listings.
+                Discover the latest approved products from our marketplace.
               </p>
             </div>
 
@@ -264,9 +272,9 @@ export default async function Home() {
             </Link>
           </div>
 
-          {featuredListings.length > 0 ? (
+          {latestListings.length > 0 ? (
             <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {featuredListings.map((listing) => (
+              {latestListings.map((listing) => (
                 <article
                   key={listing._id}
                   className="group overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/5"
@@ -293,7 +301,7 @@ export default async function Home() {
                       )}
 
                       <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-blue-600 shadow-sm">
-                        Featured
+                        Available
                       </span>
                     </div>
 
@@ -342,11 +350,11 @@ export default async function Home() {
               </div>
 
               <h3 className="mt-4 text-lg font-bold text-[#102A56]">
-                No featured listings yet
+                No listings available yet
               </h3>
 
               <p className="mt-2 text-sm text-gray-500">
-                Check out our marketplace to discover available products.
+                Check back soon or explore our marketplace.
               </p>
 
               <Link
