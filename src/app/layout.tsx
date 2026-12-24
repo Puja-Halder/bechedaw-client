@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import WishlistProviderWrapper from "@/components/providers/WishlistProviderWrapper";
+import AssistantWidget from "@/components/assistant/AssistantWidget";
 import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 
@@ -38,6 +39,8 @@ export default function RootLayout({
         <WishlistProviderWrapper>
           <CartProvider>{children}</CartProvider>
         </WishlistProviderWrapper>
+
+        <AssistantWidget />
 
         <Toaster position="top-right" richColors closeButton />
       </body>
