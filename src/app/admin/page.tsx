@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  ArrowLeft,
   ArrowRight,
   ClipboardList,
   ShieldCheck,
@@ -89,15 +90,25 @@ export default function AdminDashboardPage() {
             </span>
           </Link>
 
-          <button
-            onClick={async () => {
-              await authClient.signOut();
-              router.replace("/login");
-            }}
-            className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
-          >
-            Log out
-          </button>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+            >
+              <ArrowLeft size={16} />
+              Back to Marketplace
+            </Link>
+
+            <button
+              onClick={async () => {
+                await authClient.signOut();
+                router.replace("/login");
+              }}
+              className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+            >
+              Log out
+            </button>
+          </div>
         </div>
       </header>
 
