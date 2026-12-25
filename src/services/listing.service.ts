@@ -14,6 +14,14 @@ export const getListings = async (): Promise<Listing[]> => {
   return response.data.data;
 };
 
+export const getCatalogListings = async (): Promise<Listing[]> => {
+  const response = await api.get<ListingsApiResponse>(
+    "/api/listings/catalog"
+  );
+
+  return response.data.data;
+};
+
 export const getListingById = async (
   listingId: string
 ): Promise<Listing> => {

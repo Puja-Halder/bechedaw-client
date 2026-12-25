@@ -1,3 +1,4 @@
+
 import { Suspense } from "react";
 import Link from "next/link";
 import {
@@ -10,7 +11,7 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import WishlistButton from "@/components/products/WishlistButton";
-import { getListings } from "@/services/listing.service";
+import { getCatalogListings } from "@/services/listing.service";
 import type { Listing } from "@/types/listing";
 
 type ProductsPageProps = {
@@ -34,7 +35,7 @@ async function ProductsContent({
   let hasError = false;
 
   try {
-    products = await getListings();
+    products = await getCatalogListings();
   } catch {
     hasError = true;
   }
@@ -105,6 +106,7 @@ async function ProductsContent({
 
           <p className="mt-3 max-w-2xl text-gray-600">
             Discover pre-loved products and great deals from your community.
+            Browse sold products too and read what buyers think about them.
           </p>
 
           <form
@@ -224,62 +226,86 @@ async function ProductsContent({
           </div>
         ) : filteredProducts.length > 0 ? (
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {filteredProducts.map((product) => (
-              <div
-                key={product._id}
-                className="overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/5"
-              >
-                <Link
-                  href={`/products/${product._id}`}
-                  className="group block"
+            {filteredProducts.map((product) => {
+              const isSold = product.status === "sold";
+
+              return (
+                <div
+                  key={product._id}
+                  className="overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/5"
                 >
-                  <div className="relative h-52 bg-gray-100">
-                    {product.images[0] && (
-                      <img
-                        src={product.images[0]}
-                        alt={product.title}
-                        className="h-full w-full object-cover"
-                      />
-                    )}
+                  <Link
+                    href={`/products/${product._id}`}
+                    className="group block"
+                  >
+                    <div className="relative h-52 bg-gray-100">
+                      {product.images[0] && (
+                        <img
+                          src={product.images[0]}
+                          alt={product.title}
+                          className={`h-full w-full object-cover ${
+                            isSold ? "opacity-70" : ""
+                          }`}
+                        />
+                      )}
 
-                    <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-blue-600 shadow-sm">
-                      {product.isFeatured
-                        ? "Featured"
-                        : formatCondition(product.condition)}
-                    </span>
-                  </div>
-
-                  <div className="p-4">
-                    <p className="text-xs font-medium text-gray-400">
-                      {product.category.name}
-                    </p>
-
-                    <h3 className="mt-1 truncate font-bold text-[#102A56] transition group-hover:text-blue-600">
-                      {product.title}
-                    </h3>
-
-                    <p className="mt-2 text-xl font-extrabold text-blue-600">
-                      {formatPrice(product.price)}
-                    </p>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-500">
-                      <span className="flex items-center gap-1">
-                        <MapPin size={14} />
-                        {product.location.district}
-                      </span>
-
-                      <span>
-                        {formatCondition(product.condition)}
-                      </span>
+                      {isSold ? (
+                        <span className="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-extrabold tracking-wide text-white shadow-sm">
+                          SOLD
+                        </span>
+                      ) : (
+                        <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-blue-600 shadow-sm">
+                          {product.isFeatured
+                            ? "Featured"
+                            : formatCondition(product.condition)}
+                        </span>
+                      )}
                     </div>
-                  </div>
-                </Link>
 
-                <div className="px-4 pb-4">
-                  <WishlistButton productId={product._id} />
+                    <div className="p-4">
+                      <p className="text-xs font-medium text-gray-400">
+                        {product.category.name}
+                      </p>
+
+                      <h3 className="mt-1 truncate font-bold text-[#102A56] transition group-hover:text-blue-600">
+                        {product.title}
+                      </h3>
+
+                      <p
+                        className={`mt-2 text-xl font-extrabold ${
+                          isSold ? "text-gray-500" : "text-blue-600"
+                        }`}
+                      >
+                        {formatPrice(product.price)}
+                      </p>
+
+                      <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-500">
+                        <span className="flex items-center gap-1">
+                          <MapPin size={14} />
+                          {product.location.district}
+                        </span>
+
+                        <span>
+                          {isSold
+                            ? "Sold"
+                            : formatCondition(product.condition)}
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+
+                  <div className="px-4 pb-4">
+                    {isSold ? (
+                      <p className="rounded-xl bg-red-50 px-3 py-2 text-center text-xs font-semibold text-red-600">
+                        This product has been sold. View details and reviews.
+                      </p>
+                    ) : (
+                      <WishlistButton productId={product._id} />
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <div className="mt-10 rounded-2xl border border-gray-100 bg-white px-5 py-16 text-center">
