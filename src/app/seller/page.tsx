@@ -12,6 +12,7 @@ import {
   Package,
   PlusCircle,
   ShieldCheck,
+  ShoppingBag,
   Store,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -156,7 +157,7 @@ export default function SellerDashboardPage() {
               </div>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                   <PlusCircle size={25} />
@@ -200,6 +201,29 @@ export default function SellerDashboardPage() {
                 >
                   <Package size={17} />
                   View my listings
+                </Link>
+              </div>
+
+              <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+                  <ShoppingBag size={25} />
+                </div>
+
+                <h3 className="mt-5 text-lg font-bold text-gray-900">
+                  Received Orders
+                </h3>
+
+                <p className="mt-2 text-sm leading-6 text-gray-500">
+                  View customer orders, process paid orders, and update
+                  shipping progress.
+                </p>
+
+                <Link
+                  href="/seller/orders"
+                  className="mt-5 inline-flex items-center gap-2 rounded-lg bg-orange-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-700"
+                >
+                  <ShoppingBag size={17} />
+                  Manage orders
                 </Link>
               </div>
 
