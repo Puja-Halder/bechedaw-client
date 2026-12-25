@@ -13,6 +13,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import WishlistButton from "@/components/products/WishlistButton";
 import AddToCartButton from "@/components/products/AddToCartButton";
+import ReviewSection from "@/components/products/ReviewSection";
 
 import { getListingById, getListings } from "@/services/listing.service";
 import type { Listing } from "@/types/listing";
@@ -265,6 +266,8 @@ export default async function ProductDetailsPage({
           </div>
         </div>
       </section>
+
+      <ReviewSection listingId={product._id} />
 
       {relatedProducts.length > 0 && (
         <section className="border-t border-gray-100 bg-white py-14">

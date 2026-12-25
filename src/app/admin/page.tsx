@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Users,
   Package,
+  Star,
 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
@@ -76,6 +77,12 @@ export default function AdminDashboardPage() {
       description: "Manage marketplace users and account access.",
       href: "/admin/users",
       icon: Users,
+    },
+    {
+      title: "Reviews & Ratings",
+      description: "Review customer feedback and approve or reject product reviews.",
+      href: "/admin/reviews",
+      icon: Star,
     },
   ];
 
