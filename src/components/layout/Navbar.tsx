@@ -13,7 +13,6 @@ import {
   LayoutDashboard,
   LogOut,
   UserCircle,
-  ClipboardList,
   CircleUserRound,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -42,7 +41,6 @@ export default function Navbar() {
   const role = user?.role || "user";
   const canUseWishlist = isLoggedIn && role === "user";
   const isWishlistActive = pathname === "/wishlist";
-  const isOrdersActive = pathname === "/orders";
   const isProfileActive = pathname === "/profile";
 
   const closeMobileMenu = () => {
@@ -153,20 +151,6 @@ export default function Navbar() {
                     </Link>
                   )}
 
-                  {canUseWishlist && (
-                    <Link
-                      href="/orders"
-                      className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
-                        isOrdersActive
-                          ? "bg-blue-50 text-blue-600"
-                          : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                      }`}
-                    >
-                      <ClipboardList size={18} />
-                      My Orders
-                    </Link>
-                  )}
-
                   <Link
                     href={dashboardLink}
                     className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
@@ -273,37 +257,22 @@ export default function Navbar() {
             {!isPending && (
               <>
                 {canUseWishlist && (
-                  <>
-                    <Link
-                      href="/wishlist"
-                      onClick={closeMobileMenu}
-                      className="flex items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                    >
-                      <span className="flex items-center gap-2">
-                        <Heart size={18} />
-                        Wishlist
+                  <Link
+                    href="/wishlist"
+                    onClick={closeMobileMenu}
+                    className="flex items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Heart size={18} />
+                      Wishlist
+                    </span>
+
+                    {wishlist.length > 0 && (
+                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 text-xs font-bold text-white">
+                        {wishlist.length}
                       </span>
-
-                      {wishlist.length > 0 && (
-                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 text-xs font-bold text-white">
-                          {wishlist.length}
-                        </span>
-                      )}
-                    </Link>
-
-                    <Link
-                      href="/orders"
-                      onClick={closeMobileMenu}
-                      className={`flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition ${
-                        isOrdersActive
-                          ? "bg-blue-50 text-blue-600"
-                          : "text-gray-700 hover:bg-gray-50"
-                      }`}
-                    >
-                      <ClipboardList size={18} />
-                      My Orders
-                    </Link>
-                  </>
+                    )}
+                  </Link>
                 )}
 
                 <div className="my-2 border-t border-gray-100" />
