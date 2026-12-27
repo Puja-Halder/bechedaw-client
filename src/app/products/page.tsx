@@ -1,3 +1,4 @@
+
 import { Suspense } from "react";
 import Link from "next/link";
 import {
@@ -305,12 +306,12 @@ async function ProductsContent({
                 Apply Filters
               </button>
 
-              <Link
+              <a
                 href="/products"
                 className="flex h-12 items-center justify-center rounded-xl border border-gray-200 px-6 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
               >
                 Clear Filters
-              </Link>
+              </a>
             </div>
           </form>
         </div>
@@ -328,12 +329,12 @@ async function ProductsContent({
             </p>
           </div>
 
-          <Link
+          <a
             href="/products"
             className="text-sm font-semibold text-blue-600 hover:text-blue-700"
           >
             Clear filters
-          </Link>
+          </a>
         </div>
 
         {hasError ? (
@@ -470,8 +471,8 @@ async function ProductsContent({
                   </Link>
                 ) : (
                   <span className="inline-flex h-11 items-center gap-2 rounded-xl border border-gray-100 bg-gray-50 px-5 text-sm font-semibold text-gray-400">
-                    Next
                     <ArrowRight size={16} />
+                    Next
                   </span>
                 )}
               </div>
