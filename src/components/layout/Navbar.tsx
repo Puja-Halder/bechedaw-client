@@ -66,7 +66,7 @@ export default function Navbar() {
       ? "/admin"
       : role === "seller"
         ? "/seller"
-        : "/";
+        : "/dashboard/user";
 
   const dashboardLabel =
     role === "admin"
@@ -74,6 +74,9 @@ export default function Navbar() {
       : role === "seller"
         ? "Seller Dashboard"
         : "My Account";
+
+  const dashboardActive = pathname === dashboardLink ||
+    pathname.startsWith(`${dashboardLink}/`);
 
   const navigationItems = [
     ...homepageData.navigation,
@@ -163,7 +166,11 @@ export default function Navbar() {
 
                   <Link
                     href={dashboardLink}
-                    className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 hover:text-blue-600"
+                    className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                      dashboardActive
+                        ? "bg-blue-50 text-blue-600"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
                   >
                     {role === "admin" ? (
                       <LayoutDashboard size={18} />
@@ -313,7 +320,11 @@ export default function Navbar() {
                     <Link
                       href={dashboardLink}
                       onClick={closeMobileMenu}
-                      className="rounded-lg px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                      className={`rounded-lg px-4 py-3 text-sm font-semibold transition ${
+                        dashboardActive
+                          ? "bg-blue-50 text-blue-600"
+                          : "text-gray-700 hover:bg-gray-50"
+                      }`}
                     >
                       {dashboardLabel}
                     </Link>
