@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 
 export default function Footer() {
@@ -56,6 +55,9 @@ export default function Footer() {
                 </Link>
                 <Link href="/#about" className="hover:text-blue-600">
                   How it works
+                </Link>
+                <Link href="/contact" className="hover:text-blue-600">
+                  Contact us
                 </Link>
               </div>
             </div>

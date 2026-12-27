@@ -75,6 +75,11 @@ export default function Navbar() {
         ? "Seller Dashboard"
         : "My Account";
 
+  const navigationItems = [
+    ...homepageData.navigation,
+    { label: "Contact", href: "/contact" },
+  ];
+
   return (
     <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-4 lg:px-8">
@@ -93,8 +98,10 @@ export default function Navbar() {
         </Link>
 
         <nav className="hidden items-center gap-8 lg:flex">
-          {homepageData.navigation.map((item) => {
-            const isActive = item.href === pathname;
+          {navigationItems.map((item) => {
+            const isActive =
+              item.href === pathname ||
+              (item.href === "/contact" && pathname.startsWith("/contact"));
 
             return (
               <Link
@@ -226,7 +233,7 @@ export default function Navbar() {
           className="border-t border-gray-100 bg-white px-5 py-5 lg:hidden"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-2">
-            {homepageData.navigation.map((item) => {
+            {navigationItems.map((item) => {
               const isActive = item.href === pathname;
 
               return (
