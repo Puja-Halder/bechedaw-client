@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -40,7 +41,7 @@ function ProductCard({ product }: { product: Listing }) {
       href={`/products/${product._id}`}
       className="group overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-xl"
     >
-      <div className="h-52 bg-gray-100">
+      <div className="relative h-52 bg-gray-100">
         {product.images[0] ? (
           <img
             src={product.images[0]}
@@ -51,6 +52,12 @@ function ProductCard({ product }: { product: Listing }) {
           <div className="flex h-full items-center justify-center text-gray-400">
             No image available
           </div>
+        )}
+
+        {product.status === "sold" && (
+          <span className="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white">
+            SOLD
+          </span>
         )}
       </div>
 
@@ -105,6 +112,8 @@ export default async function ProductDetailsPage({
     )
     .slice(0, 3);
 
+  const isSold = product.status === "sold";
+
   return (
     <main className="min-h-screen bg-[#F8FAFC] text-gray-900">
       <Navbar />
@@ -120,7 +129,7 @@ export default async function ProductDetailsPage({
 
         <div className="mt-8 grid gap-10 lg:grid-cols-2">
           <div>
-            <div className="overflow-hidden rounded-3xl bg-gray-100">
+            <div className="relative overflow-hidden rounded-3xl bg-gray-100">
               {product.images[0] ? (
                 <img
                   src={product.images[0]}
@@ -131,6 +140,12 @@ export default async function ProductDetailsPage({
                 <div className="flex h-80 items-center justify-center text-gray-400 sm:h-[450px]">
                   No product image available
                 </div>
+              )}
+
+              {isSold && (
+                <span className="absolute left-5 top-5 rounded-full bg-red-600 px-5 py-2 text-sm font-extrabold text-white shadow-lg">
+                  SOLD
+                </span>
               )}
             </div>
 
@@ -161,9 +176,17 @@ export default async function ProductDetailsPage({
           </div>
 
           <div className="flex flex-col">
-            <span className="w-fit rounded-full bg-blue-100 px-4 py-2 text-xs font-bold text-blue-700">
-              {conditionLabels[product.condition] || product.condition}
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="w-fit rounded-full bg-blue-100 px-4 py-2 text-xs font-bold text-blue-700">
+                {conditionLabels[product.condition] || product.condition}
+              </span>
+
+              {isSold && (
+                <span className="rounded-full bg-red-100 px-4 py-2 text-xs font-bold text-red-700">
+                  SOLD
+                </span>
+              )}
+            </div>
 
             <p className="mt-5 text-sm font-semibold text-gray-400">
               {product.category?.name}
@@ -232,32 +255,43 @@ export default async function ProductDetailsPage({
 
             <div className="mt-7 rounded-2xl border border-gray-100 bg-white p-5">
               <h2 className="font-bold text-[#102A56]">
-                Interested in this product?
+                {isSold ? "This product has been sold" : "Interested in this product?"}
               </h2>
 
-              <p className="mt-2 text-sm leading-6 text-gray-500">
-                Add this product to your cart and continue to checkout
-                when you are ready.
-              </p>
+              {isSold ? (
+                <div className="mt-4 rounded-xl border border-red-100 bg-red-50 p-4">
+                  <p className="text-sm font-medium leading-6 text-red-700">
+                    Sorry, this product is no longer available for purchase.
+                    You can still view its details and customer reviews.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <p className="mt-2 text-sm leading-6 text-gray-500">
+                    Add this product to your cart and continue to checkout
+                    when you are ready.
+                  </p>
 
-              <div className="mt-5">
-                <AddToCartButton
-                  product={{
-                    id: product._id,
-                    title: product.title,
-                    price: product.price,
-                    image: product.images[0] || "",
-                    sellerId: product.seller?._id || "",
-                  }}
-                />
-              </div>
+                  <div className="mt-5">
+                    <AddToCartButton
+                      product={{
+                        id: product._id,
+                        title: product.title,
+                        price: product.price,
+                        image: product.images[0] || "",
+                        sellerId: product.seller?._id || "",
+                      }}
+                    />
+                  </div>
 
-              <Link
-                href="/cart"
-                className="mt-3 flex w-full items-center justify-center rounded-xl border border-blue-200 px-6 py-3.5 text-sm font-bold text-blue-700 transition hover:bg-blue-50"
-              >
-                View Shopping Cart
-              </Link>
+                  <Link
+                    href="/cart"
+                    className="mt-3 flex w-full items-center justify-center rounded-xl border border-blue-200 px-6 py-3.5 text-sm font-bold text-blue-700 transition hover:bg-blue-50"
+                  >
+                    View Shopping Cart
+                  </Link>
+                </>
+              )}
 
               <div className="mt-4">
                 <WishlistButton productId={product._id} />
