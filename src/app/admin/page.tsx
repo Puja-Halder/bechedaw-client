@@ -11,6 +11,7 @@ import {
   Users,
   Package,
   Star,
+  ChartColumnIncreasing,
 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
@@ -61,6 +62,13 @@ export default function AdminDashboardPage() {
 
   const dashboardCards = [
     {
+      title: "Platform Analytics",
+      description:
+        "Monitor marketplace users, listings, orders, revenue, and seller performance.",
+      href: "/admin/analytics",
+      icon: ChartColumnIncreasing,
+    },
+    {
       title: "Seller Applications",
       description: "Review applications and approve or reject sellers.",
       href: "/admin/seller-applications",
@@ -80,7 +88,8 @@ export default function AdminDashboardPage() {
     },
     {
       title: "Reviews & Ratings",
-      description: "Review customer feedback and approve or reject product reviews.",
+      description:
+        "Review customer feedback and approve or reject product reviews.",
       href: "/admin/reviews",
       icon: Star,
     },
