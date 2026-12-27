@@ -7,61 +7,74 @@
     { "label": "About", "href": "/#about" }
   ],
   "categories": [
-    { "name": "Electronics", "icon": "smartphone", "color": "bg-blue-50", "iconColor": "text-blue-600" },
-    { "name": "Vehicles", "icon": "car-front", "color": "bg-orange-50", "iconColor": "text-orange-600" },
-    { "name": "Property", "icon": "house", "color": "bg-green-50", "iconColor": "text-green-600" },
-    { "name": "Fashion", "icon": "shirt", "color": "bg-pink-50", "iconColor": "text-pink-600" },
-    { "name": "Furniture", "icon": "armchair", "color": "bg-purple-50", "iconColor": "text-purple-600" },
-    { "name": "Sports", "icon": "dumbbell", "color": "bg-yellow-50", "iconColor": "text-yellow-600" },
-    { "name": "Books", "icon": "book-open", "color": "bg-cyan-50", "iconColor": "text-cyan-600" },
-    { "name": "Others", "icon": "grid-2x2", "color": "bg-gray-100", "iconColor": "text-gray-600" }
-  ],
-  "products": [
     {
-      "id": 1,
-      "name": "iPhone 13 Pro",
-      "category": "Mobile Phones",
-      "price": "৳ 52,000",
-      "location": "Khulna",
-      "condition": "Used",
-      "description": "Apple iPhone 13 Pro with a premium design, powerful A15 Bionic chip, and advanced triple-camera system. A great choice for photography, gaming, and everyday use. Contact the seller for more information about battery health and accessories.",
-      "image": "https://images.unsplash.com/photo-1632633173522-2a9b6b9a6a1a?auto=format&fit=crop&w=700&q=80",
-      "tag": "Popular"
+      "name": "Baby & Kids",
+      "icon": "grid-2x2",
+      "color": "bg-pink-50",
+      "iconColor": "text-pink-600"
     },
     {
-      "id": 2,
-      "name": "Modern Living Room Sofa",
-      "category": "Furniture",
-      "price": "৳ 18,500",
-      "location": "Dhaka",
-      "condition": "Like new",
-      "description": "A stylish and comfortable modern sofa suitable for living rooms and apartments. Its elegant design fits well with contemporary home interiors. Contact the seller to learn more about its dimensions, material, and delivery options.",
-      "image": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&q=80",
-      "tag": "Great deal"
+      "name": "Beauty & Personal Care",
+      "icon": "grid-2x2",
+      "color": "bg-purple-50",
+      "iconColor": "text-purple-600"
     },
     {
-      "id": 3,
-      "name": "Classic Mountain Bicycle",
-      "category": "Bicycles",
-      "price": "৳ 8,000",
-      "location": "Chattogram",
-      "condition": "Good",
-      "description": "A classic mountain bicycle suitable for daily commuting, outdoor activities, and recreational cycling. It is listed in good condition. Contact the seller for details about its frame size, gears, brakes, and current mechanical condition.",
-      "image": "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=700&q=80",
-      "tag": "Good condition"
+      "name": "Books & Education",
+      "icon": "book-open",
+      "color": "bg-cyan-50",
+      "iconColor": "text-cyan-600"
     },
     {
-      "id": 4,
-      "name": "Canon DSLR Camera",
-      "category": "Cameras",
-      "price": "৳ 35,000",
-      "location": "Khulna",
-      "condition": "Used",
-      "description": "Canon DSLR camera for photography enthusiasts and content creators. Suitable for portraits, landscapes, and everyday photography. Contact the seller to confirm the exact model, shutter count, included lens, and available accessories.",
-      "image": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=700&q=80",
-      "tag": "Popular"
+      "name": "Computers & Laptops",
+      "icon": "smartphone",
+      "color": "bg-blue-50",
+      "iconColor": "text-blue-600"
+    },
+    {
+      "name": "Electronics",
+      "icon": "smartphone",
+      "color": "bg-indigo-50",
+      "iconColor": "text-indigo-600"
+    },
+    {
+      "name": "Fashion & Clothing",
+      "icon": "shirt",
+      "color": "bg-pink-50",
+      "iconColor": "text-pink-600"
+    },
+    {
+      "name": "Home & Furniture",
+      "icon": "armchair",
+      "color": "bg-purple-50",
+      "iconColor": "text-purple-600"
+    },
+    {
+      "name": "Mobile Phones",
+      "icon": "smartphone",
+      "color": "bg-green-50",
+      "iconColor": "text-green-600"
+    },
+    {
+      "name": "Other Products",
+      "icon": "grid-2x2",
+      "color": "bg-gray-100",
+      "iconColor": "text-gray-600"
+    },
+    {
+      "name": "Sports & Fitness",
+      "icon": "dumbbell",
+      "color": "bg-yellow-50",
+      "iconColor": "text-yellow-600"
+    },
+    {
+      "name": "Vehicles",
+      "icon": "car-front",
+      "color": "bg-orange-50",
+      "iconColor": "text-orange-600"
     }
   ],
+  "products": [],
   "benefits": [
     {
       "number": "01",
