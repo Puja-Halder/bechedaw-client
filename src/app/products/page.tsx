@@ -19,6 +19,9 @@ type ProductsPageProps = {
     search?: string;
     location?: string;
     category?: string;
+    minPrice?: string;
+    maxPrice?: string;
+    sort?: string;
   }>;
 };
 
@@ -30,6 +33,29 @@ async function ProductsContent({
   const search = params.search?.trim().toLowerCase() || "";
   const location = params.location || "";
   const category = params.category || "";
+  const sort = params.sort || "";
+
+  const parsedMinPrice = params.minPrice?.trim()
+    ? Number(params.minPrice)
+    : null;
+
+  const parsedMaxPrice = params.maxPrice?.trim()
+    ? Number(params.maxPrice)
+    : null;
+
+  const minPrice =
+    parsedMinPrice !== null &&
+    Number.isFinite(parsedMinPrice) &&
+    parsedMinPrice >= 0
+      ? parsedMinPrice
+      : null;
+
+  const maxPrice =
+    parsedMaxPrice !== null &&
+    Number.isFinite(parsedMaxPrice) &&
+    parsedMaxPrice >= 0
+      ? parsedMaxPrice
+      : null;
 
   let products: Listing[] = [];
   let hasError = false;
@@ -39,6 +65,19 @@ async function ProductsContent({
   } catch {
     hasError = true;
   }
+
+  const categories = Array.from(
+    new Map(
+      products.map((product) => [
+        product.category._id,
+        product.category,
+      ])
+    ).values()
+  );
+
+  const locations = Array.from(
+    new Set(products.map((product) => product.location.district))
+  ).sort();
 
   const filteredProducts = products.filter((product) => {
     const matchesSearch =
@@ -54,21 +93,32 @@ async function ProductsContent({
       !category ||
       product.category.name.toLowerCase() === category.toLowerCase();
 
-    return matchesSearch && matchesLocation && matchesCategory;
+    const matchesMinPrice =
+      minPrice === null || product.price >= minPrice;
+
+    const matchesMaxPrice =
+      maxPrice === null || product.price <= maxPrice;
+
+    return (
+      matchesSearch &&
+      matchesLocation &&
+      matchesCategory &&
+      matchesMinPrice &&
+      matchesMaxPrice
+    );
   });
 
-  const categories = Array.from(
-    new Map(
-      products.map((product) => [
-        product.category._id,
-        product.category,
-      ])
-    ).values()
-  );
+  const sortedProducts = [...filteredProducts];
 
-  const locations = Array.from(
-    new Set(products.map((product) => product.location.district))
-  ).sort();
+  if (sort === "price-asc") {
+    sortedProducts.sort((a, b) => a.price - b.price);
+  } else if (sort === "price-desc") {
+    sortedProducts.sort((a, b) => b.price - a.price);
+  } else if (sort === "title-asc") {
+    sortedProducts.sort((a, b) =>
+      a.title.localeCompare(b.title)
+    );
+  }
 
   const formatCondition = (condition: Listing["condition"]) => {
     const conditions: Record<Listing["condition"], string> = {
@@ -112,48 +162,163 @@ async function ProductsContent({
           <form
             action="/products"
             method="GET"
-            className="mt-8 grid gap-3 rounded-2xl border border-blue-100 bg-white p-3 shadow-sm sm:grid-cols-[1fr_180px_auto]"
+            className="mt-8 rounded-2xl border border-blue-100 bg-white p-4 shadow-sm"
           >
-            <div className="flex items-center gap-3 px-3">
-              <Search size={20} className="shrink-0 text-blue-600" />
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <label
+                  htmlFor="search"
+                  className="mb-2 block text-sm font-semibold text-gray-700"
+                >
+                  Search products
+                </label>
 
-              <input
-                type="search"
-                name="search"
-                defaultValue={params.search || ""}
-                placeholder="Search products..."
-                className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-gray-400"
-              />
+                <div className="flex h-12 items-center gap-3 rounded-xl border border-gray-200 px-3">
+                  <Search size={19} className="shrink-0 text-blue-600" />
+
+                  <input
+                    id="search"
+                    type="search"
+                    name="search"
+                    defaultValue={params.search || ""}
+                    placeholder="Search by product name..."
+                    className="w-full bg-transparent text-sm outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="category"
+                  className="mb-2 block text-sm font-semibold text-gray-700"
+                >
+                  Category
+                </label>
+
+                <select
+                  id="category"
+                  name="category"
+                  defaultValue={category}
+                  className="h-12 w-full rounded-xl border border-gray-200 px-3 text-sm text-gray-700 outline-none focus:border-blue-400"
+                >
+                  <option value="">All categories</option>
+
+                  {categories.map((item) => (
+                    <option key={item._id} value={item.name}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="location"
+                  className="mb-2 block text-sm font-semibold text-gray-700"
+                >
+                  Location
+                </label>
+
+                <select
+                  id="location"
+                  name="location"
+                  defaultValue={location}
+                  className="h-12 w-full rounded-xl border border-gray-200 px-3 text-sm text-gray-700 outline-none focus:border-blue-400"
+                >
+                  <option value="">All locations</option>
+
+                  {locations.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="minPrice"
+                  className="mb-2 block text-sm font-semibold text-gray-700"
+                >
+                  Minimum price (৳)
+                </label>
+
+                <input
+                  id="minPrice"
+                  type="number"
+                  name="minPrice"
+                  min="0"
+                  step="1"
+                  defaultValue={params.minPrice || ""}
+                  placeholder="e.g. 500"
+                  className="h-12 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-blue-400"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="maxPrice"
+                  className="mb-2 block text-sm font-semibold text-gray-700"
+                >
+                  Maximum price (৳)
+                </label>
+
+                <input
+                  id="maxPrice"
+                  type="number"
+                  name="maxPrice"
+                  min="0"
+                  step="1"
+                  defaultValue={params.maxPrice || ""}
+                  placeholder="e.g. 50000"
+                  className="h-12 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-blue-400"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="sort"
+                  className="mb-2 block text-sm font-semibold text-gray-700"
+                >
+                  Sort products
+                </label>
+
+                <select
+                  id="sort"
+                  name="sort"
+                  defaultValue={sort}
+                  className="h-12 w-full rounded-xl border border-gray-200 px-3 text-sm text-gray-700 outline-none focus:border-blue-400"
+                >
+                  <option value="">Default order</option>
+                  <option value="price-asc">
+                    Price: Low to High
+                  </option>
+                  <option value="price-desc">
+                    Price: High to Low
+                  </option>
+                  <option value="title-asc">
+                    Name: A to Z
+                  </option>
+                </select>
+              </div>
             </div>
 
-            <select
-              name="location"
-              defaultValue={location}
-              aria-label="Filter by location"
-              className="h-12 rounded-xl border border-gray-100 px-3 text-sm text-gray-600 outline-none focus:border-blue-400"
-            >
-              <option value="">All locations</option>
+            <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-gray-100 pt-4">
+              <button
+                type="submit"
+                className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-7 text-sm font-bold text-white transition hover:bg-blue-700"
+              >
+                <SlidersHorizontal size={17} />
+                Apply Filters
+              </button>
 
-              {locations.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-
-            <input
-              type="hidden"
-              name="category"
-              value={category}
-            />
-
-            <button
-              type="submit"
-              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-7 text-sm font-bold text-white transition hover:bg-blue-700"
-            >
-              <SlidersHorizontal size={17} />
-              Search
-            </button>
+              <Link
+                href="/products"
+                className="flex h-12 items-center justify-center rounded-xl border border-gray-200 px-6 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
+              >
+                Clear Filters
+              </Link>
+            </div>
           </form>
         </div>
       </section>
@@ -166,8 +331,8 @@ async function ProductsContent({
             </h2>
 
             <p className="mt-1 text-sm text-gray-500">
-              {filteredProducts.length}{" "}
-              {filteredProducts.length === 1 ? "product" : "products"} found
+              {sortedProducts.length}{" "}
+              {sortedProducts.length === 1 ? "product" : "products"} found
             </p>
           </div>
 
@@ -177,33 +342,6 @@ async function ProductsContent({
           >
             Clear filters
           </Link>
-        </div>
-
-        <div className="mt-6 flex flex-wrap gap-2">
-          <Link
-            href="/products"
-            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-              !category
-                ? "bg-blue-600 text-white"
-                : "border border-gray-200 bg-white text-gray-600 hover:border-blue-300 hover:text-blue-600"
-            }`}
-          >
-            All
-          </Link>
-
-          {categories.map((item) => (
-            <Link
-              key={item._id}
-              href={`/products?category=${encodeURIComponent(item.name)}`}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                category === item.name
-                  ? "bg-blue-600 text-white"
-                  : "border border-gray-200 bg-white text-gray-600 hover:border-blue-300 hover:text-blue-600"
-              }`}
-            >
-              {item.name}
-            </Link>
-          ))}
         </div>
 
         {hasError ? (
@@ -224,9 +362,9 @@ async function ProductsContent({
               <ArrowRight size={16} />
             </Link>
           </div>
-        ) : filteredProducts.length > 0 ? (
+        ) : sortedProducts.length > 0 ? (
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {filteredProducts.map((product) => {
+            {sortedProducts.map((product) => {
               const isSold = product.status === "sold";
 
               return (
@@ -316,7 +454,7 @@ async function ProductsContent({
             </h3>
 
             <p className="mt-2 text-sm text-gray-500">
-              Try another search term, location, or category.
+              Try changing your category, price range, location, or search term.
             </p>
 
             <Link
@@ -339,7 +477,7 @@ function ProductsLoading() {
       <div className="animate-pulse">
         <div className="h-8 w-64 rounded-lg bg-gray-200" />
         <div className="mt-4 h-4 w-96 max-w-full rounded bg-gray-100" />
-        <div className="mt-8 h-14 rounded-xl bg-gray-100" />
+        <div className="mt-8 h-40 rounded-xl bg-gray-100" />
 
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4].map((item) => (
