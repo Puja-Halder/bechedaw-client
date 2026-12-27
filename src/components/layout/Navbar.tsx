@@ -14,6 +14,7 @@ import {
   LogOut,
   UserCircle,
   ClipboardList,
+  CircleUserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 import homepageData from "@/data/homepage.json";
@@ -42,6 +43,7 @@ export default function Navbar() {
   const canUseWishlist = isLoggedIn && role === "user";
   const isWishlistActive = pathname === "/wishlist";
   const isOrdersActive = pathname === "/orders";
+  const isProfileActive = pathname === "/profile";
 
   const closeMobileMenu = () => {
     setMobileMenuOpen(false);
@@ -73,9 +75,10 @@ export default function Navbar() {
       ? "Admin Dashboard"
       : role === "seller"
         ? "Seller Dashboard"
-        : "My Account";
+        : "Dashboard";
 
-  const dashboardActive = pathname === dashboardLink ||
+  const dashboardActive =
+    pathname === dashboardLink ||
     pathname.startsWith(`${dashboardLink}/`);
 
   const navigationItems = [
@@ -172,12 +175,20 @@ export default function Navbar() {
                         : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
                     }`}
                   >
-                    {role === "admin" ? (
-                      <LayoutDashboard size={18} />
-                    ) : (
-                      <UserCircle size={18} />
-                    )}
+                    <LayoutDashboard size={18} />
                     {dashboardLabel}
+                  </Link>
+
+                  <Link
+                    href="/profile"
+                    className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                      isProfileActive
+                        ? "bg-blue-50 text-blue-600"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
+                  >
+                    <CircleUserRound size={18} />
+                    Profile
                   </Link>
 
                   <div className="max-w-36 truncate text-sm font-semibold text-gray-700">
@@ -320,13 +331,27 @@ export default function Navbar() {
                     <Link
                       href={dashboardLink}
                       onClick={closeMobileMenu}
-                      className={`rounded-lg px-4 py-3 text-sm font-semibold transition ${
+                      className={`flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition ${
                         dashboardActive
                           ? "bg-blue-50 text-blue-600"
                           : "text-gray-700 hover:bg-gray-50"
                       }`}
                     >
+                      <LayoutDashboard size={18} />
                       {dashboardLabel}
+                    </Link>
+
+                    <Link
+                      href="/profile"
+                      onClick={closeMobileMenu}
+                      className={`flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition ${
+                        isProfileActive
+                          ? "bg-blue-50 text-blue-600"
+                          : "text-gray-700 hover:bg-gray-50"
+                      }`}
+                    >
+                      <CircleUserRound size={18} />
+                      Profile
                     </Link>
 
                     <button
