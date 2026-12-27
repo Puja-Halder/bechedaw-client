@@ -1,4 +1,3 @@
-
 export type ListingCondition = "new" | "like-new" | "good" | "fair";
 
 export type ListingStatus =
@@ -46,8 +45,18 @@ export interface Listing {
   updatedAt: string;
 }
 
+export interface CatalogPagination {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
 export interface ListingsApiResponse {
   success: boolean;
   message: string;
   data: Listing[];
+  pagination?: CatalogPagination;
 }

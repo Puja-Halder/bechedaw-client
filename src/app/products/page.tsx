@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import Link from "next/link";
 import {
@@ -11,7 +10,7 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import WishlistButton from "@/components/products/WishlistButton";
-import { getCatalogListings } from "@/services/listing.service";
+import { getCatalogPage } from "@/services/listing.service";
 import type { Listing } from "@/types/listing";
 
 type ProductsPageProps = {
@@ -21,7 +20,9 @@ type ProductsPageProps = {
     category?: string;
     minPrice?: string;
     maxPrice?: string;
+    condition?: string;
     sort?: string;
+    page?: string;
   }>;
 };
 
@@ -30,38 +31,43 @@ async function ProductsContent({
 }: ProductsPageProps) {
   const params = await searchParams;
 
-  const search = params.search?.trim().toLowerCase() || "";
-  const location = params.location || "";
+  const search = params.search?.trim() || "";
+  const location = params.location?.trim() || "";
   const category = params.category || "";
+  const condition = params.condition || "";
   const sort = params.sort || "";
 
-  const parsedMinPrice = params.minPrice?.trim()
-    ? Number(params.minPrice)
-    : null;
-
-  const parsedMaxPrice = params.maxPrice?.trim()
-    ? Number(params.maxPrice)
-    : null;
-
-  const minPrice =
-    parsedMinPrice !== null &&
-    Number.isFinite(parsedMinPrice) &&
-    parsedMinPrice >= 0
-      ? parsedMinPrice
-      : null;
-
-  const maxPrice =
-    parsedMaxPrice !== null &&
-    Number.isFinite(parsedMaxPrice) &&
-    parsedMaxPrice >= 0
-      ? parsedMaxPrice
-      : null;
+  const parsedPage = Number(params.page);
+  const page =
+    Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
   let products: Listing[] = [];
+  let total = 0;
+  let currentPage = page;
+  let totalPages = 0;
+  let hasNextPage = false;
+  let hasPreviousPage = false;
   let hasError = false;
 
   try {
-    products = await getCatalogListings();
+    const result = await getCatalogPage({
+      search,
+      location,
+      category,
+      minPrice: params.minPrice?.trim() || undefined,
+      maxPrice: params.maxPrice?.trim() || undefined,
+      condition,
+      sort,
+      page,
+      limit: 12,
+    });
+
+    products = result.data;
+    total = result.pagination.total;
+    currentPage = result.pagination.page;
+    totalPages = result.pagination.totalPages;
+    hasNextPage = result.pagination.hasNextPage;
+    hasPreviousPage = result.pagination.hasPreviousPage;
   } catch {
     hasError = true;
   }
@@ -75,52 +81,7 @@ async function ProductsContent({
     ).values()
   );
 
-  const locations = Array.from(
-    new Set(products.map((product) => product.location.district))
-  ).sort();
-
-  const filteredProducts = products.filter((product) => {
-    const matchesSearch =
-      !search ||
-      product.title.toLowerCase().includes(search) ||
-      product.description.toLowerCase().includes(search) ||
-      product.category.name.toLowerCase().includes(search);
-
-    const matchesLocation =
-      !location || product.location.district === location;
-
-    const matchesCategory =
-      !category ||
-      product.category.name.toLowerCase() === category.toLowerCase();
-
-    const matchesMinPrice =
-      minPrice === null || product.price >= minPrice;
-
-    const matchesMaxPrice =
-      maxPrice === null || product.price <= maxPrice;
-
-    return (
-      matchesSearch &&
-      matchesLocation &&
-      matchesCategory &&
-      matchesMinPrice &&
-      matchesMaxPrice
-    );
-  });
-
-  const sortedProducts = [...filteredProducts];
-
-  if (sort === "price-asc") {
-    sortedProducts.sort((a, b) => a.price - b.price);
-  } else if (sort === "price-desc") {
-    sortedProducts.sort((a, b) => b.price - a.price);
-  } else if (sort === "title-asc") {
-    sortedProducts.sort((a, b) =>
-      a.title.localeCompare(b.title)
-    );
-  }
-
-  const formatCondition = (condition: Listing["condition"]) => {
+  const formatCondition = (value: Listing["condition"]) => {
     const conditions: Record<Listing["condition"], string> = {
       new: "New",
       "like-new": "Like new",
@@ -128,11 +89,27 @@ async function ProductsContent({
       fair: "Fair",
     };
 
-    return conditions[condition];
+    return conditions[value];
   };
 
   const formatPrice = (price: number) =>
     `৳ ${price.toLocaleString("en-BD")}`;
+
+  const buildPageHref = (nextPage: number) => {
+    const query = new URLSearchParams();
+
+    if (search) query.set("search", search);
+    if (location) query.set("location", location);
+    if (category) query.set("category", category);
+    if (params.minPrice) query.set("minPrice", params.minPrice);
+    if (params.maxPrice) query.set("maxPrice", params.maxPrice);
+    if (condition) query.set("condition", condition);
+    if (sort) query.set("sort", sort);
+
+    query.set("page", String(nextPage));
+
+    return `/products?${query.toString()}`;
+  };
 
   return (
     <>
@@ -180,7 +157,7 @@ async function ProductsContent({
                     id="search"
                     type="search"
                     name="search"
-                    defaultValue={params.search || ""}
+                    defaultValue={search}
                     placeholder="Search by product name..."
                     className="w-full bg-transparent text-sm outline-none"
                   />
@@ -219,20 +196,18 @@ async function ProductsContent({
                   Location
                 </label>
 
-                <select
-                  id="location"
-                  name="location"
-                  defaultValue={location}
-                  className="h-12 w-full rounded-xl border border-gray-200 px-3 text-sm text-gray-700 outline-none focus:border-blue-400"
-                >
-                  <option value="">All locations</option>
+                <div className="flex h-12 items-center gap-3 rounded-xl border border-gray-200 px-3">
+                  <MapPin size={18} className="shrink-0 text-blue-600" />
 
-                  {locations.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
+                  <input
+                    id="location"
+                    type="text"
+                    name="location"
+                    defaultValue={location}
+                    placeholder="Enter area or district..."
+                    className="w-full bg-transparent text-sm outline-none"
+                  />
+                </div>
               </div>
 
               <div>
@@ -277,6 +252,28 @@ async function ProductsContent({
 
               <div>
                 <label
+                  htmlFor="condition"
+                  className="mb-2 block text-sm font-semibold text-gray-700"
+                >
+                  Condition
+                </label>
+
+                <select
+                  id="condition"
+                  name="condition"
+                  defaultValue={condition}
+                  className="h-12 w-full rounded-xl border border-gray-200 px-3 text-sm text-gray-700 outline-none focus:border-blue-400"
+                >
+                  <option value="">All conditions</option>
+                  <option value="new">New</option>
+                  <option value="like-new">Like new</option>
+                  <option value="good">Good</option>
+                  <option value="fair">Fair</option>
+                </select>
+              </div>
+
+              <div>
+                <label
                   htmlFor="sort"
                   className="mb-2 block text-sm font-semibold text-gray-700"
                 >
@@ -290,15 +287,11 @@ async function ProductsContent({
                   className="h-12 w-full rounded-xl border border-gray-200 px-3 text-sm text-gray-700 outline-none focus:border-blue-400"
                 >
                   <option value="">Default order</option>
-                  <option value="price-asc">
-                    Price: Low to High
-                  </option>
-                  <option value="price-desc">
-                    Price: High to Low
-                  </option>
-                  <option value="title-asc">
-                    Name: A to Z
-                  </option>
+                  <option value="newest">Newest first</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="popular">Most popular</option>
+                  <option value="title-asc">Name: A to Z</option>
                 </select>
               </div>
             </div>
@@ -331,8 +324,7 @@ async function ProductsContent({
             </h2>
 
             <p className="mt-1 text-sm text-gray-500">
-              {sortedProducts.length}{" "}
-              {sortedProducts.length === 1 ? "product" : "products"} found
+              {total} {total === 1 ? "product" : "products"} found
             </p>
           </div>
 
@@ -362,89 +354,129 @@ async function ProductsContent({
               <ArrowRight size={16} />
             </Link>
           </div>
-        ) : sortedProducts.length > 0 ? (
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {sortedProducts.map((product) => {
-              const isSold = product.status === "sold";
+        ) : products.length > 0 ? (
+          <>
+            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {products.map((product) => {
+                const isSold = product.status === "sold";
 
-              return (
-                <div
-                  key={product._id}
-                  className="overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/5"
-                >
-                  <Link
-                    href={`/products/${product._id}`}
-                    className="group block"
+                return (
+                  <div
+                    key={product._id}
+                    className="overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/5"
                   >
-                    <div className="relative h-52 bg-gray-100">
-                      {product.images[0] && (
-                        <img
-                          src={product.images[0]}
-                          alt={product.title}
-                          className={`h-full w-full object-cover ${
-                            isSold ? "opacity-70" : ""
-                          }`}
-                        />
-                      )}
+                    <Link
+                      href={`/products/${product._id}`}
+                      className="group block"
+                    >
+                      <div className="relative h-52 bg-gray-100">
+                        {product.images[0] && (
+                          <img
+                            src={product.images[0]}
+                            alt={product.title}
+                            className={`h-full w-full object-cover ${
+                              isSold ? "opacity-70" : ""
+                            }`}
+                          />
+                        )}
 
-                      {isSold ? (
-                        <span className="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-extrabold tracking-wide text-white shadow-sm">
-                          SOLD
-                        </span>
-                      ) : (
-                        <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-blue-600 shadow-sm">
-                          {product.isFeatured
-                            ? "Featured"
-                            : formatCondition(product.condition)}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="p-4">
-                      <p className="text-xs font-medium text-gray-400">
-                        {product.category.name}
-                      </p>
-
-                      <h3 className="mt-1 truncate font-bold text-[#102A56] transition group-hover:text-blue-600">
-                        {product.title}
-                      </h3>
-
-                      <p
-                        className={`mt-2 text-xl font-extrabold ${
-                          isSold ? "text-gray-500" : "text-blue-600"
-                        }`}
-                      >
-                        {formatPrice(product.price)}
-                      </p>
-
-                      <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-500">
-                        <span className="flex items-center gap-1">
-                          <MapPin size={14} />
-                          {product.location.district}
-                        </span>
-
-                        <span>
-                          {isSold
-                            ? "Sold"
-                            : formatCondition(product.condition)}
-                        </span>
+                        {isSold ? (
+                          <span className="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-extrabold tracking-wide text-white shadow-sm">
+                            SOLD
+                          </span>
+                        ) : (
+                          <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-blue-600 shadow-sm">
+                            {product.isFeatured
+                              ? "Featured"
+                              : formatCondition(product.condition)}
+                          </span>
+                        )}
                       </div>
-                    </div>
-                  </Link>
 
-                  <div className="px-4 pb-4">
-                    {isSold ? (
-                      <p className="rounded-xl bg-red-50 px-3 py-2 text-center text-xs font-semibold text-red-600">
-                        This product has been sold. View details and reviews.
-                      </p>
-                    ) : (
-                      <WishlistButton productId={product._id} />
-                    )}
+                      <div className="p-4">
+                        <p className="text-xs font-medium text-gray-400">
+                          {product.category.name}
+                        </p>
+
+                        <h3 className="mt-1 truncate font-bold text-[#102A56] transition group-hover:text-blue-600">
+                          {product.title}
+                        </h3>
+
+                        <p
+                          className={`mt-2 text-xl font-extrabold ${
+                            isSold ? "text-gray-500" : "text-blue-600"
+                          }`}
+                        >
+                          {formatPrice(product.price)}
+                        </p>
+
+                        <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-500">
+                          <span className="flex items-center gap-1">
+                            <MapPin size={14} />
+                            {product.location.district}
+                          </span>
+
+                          <span>
+                            {isSold
+                              ? "Sold"
+                              : formatCondition(product.condition)}
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+
+                    <div className="px-4 pb-4">
+                      {isSold ? (
+                        <p className="rounded-xl bg-red-50 px-3 py-2 text-center text-xs font-semibold text-red-600">
+                          This product has been sold. View details and reviews.
+                        </p>
+                      ) : (
+                        <WishlistButton productId={product._id} />
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+
+            {totalPages > 1 && (
+              <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+                {hasPreviousPage ? (
+                  <Link
+                    href={buildPageHref(currentPage - 1)}
+                    className="inline-flex h-11 items-center gap-2 rounded-xl border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+                  >
+                    <ArrowLeft size={16} />
+                    Previous
+                  </Link>
+                ) : (
+                  <span className="inline-flex h-11 items-center gap-2 rounded-xl border border-gray-100 bg-gray-50 px-5 text-sm font-semibold text-gray-400">
+                    <ArrowLeft size={16} />
+                    Previous
+                  </span>
+                )}
+
+                <span className="text-sm font-semibold text-gray-600">
+                  Page {currentPage} of {totalPages}
+                </span>
+
+                {hasNextPage ? (
+                  <Link
+                    href={buildPageHref(currentPage + 1)}
+                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-700"
+                  >
+                    Next
+                    <ArrowRight size={16} />
+                  </Link>
+                ) : (
+                  <span className="inline-flex h-11 items-center gap-2 rounded-xl border border-gray-100 bg-gray-50 px-5 text-sm font-semibold text-gray-400">
+                    Next
+                    <ArrowRight size={16} />
+                  </span>
+                )}
+              </div>
+            )}
+          </>
         ) : (
           <div className="mt-10 rounded-2xl border border-gray-100 bg-white px-5 py-16 text-center">
             <Search className="mx-auto text-gray-300" size={42} />
